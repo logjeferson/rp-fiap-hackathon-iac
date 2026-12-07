@@ -187,7 +187,7 @@ jobs:
     needs: addons
     runs-on: ubuntu-latest
     env:
-      EKS_NAMESPACE: 'eks-namespace'
+      EKS_NAMESPACE: 'hackathon'
       EKS_INGRESS_NAME: 'ingress-nginx'
       EKS_CERT_MANAGER_NAMESPACE: 'cert-manager'
     steps:

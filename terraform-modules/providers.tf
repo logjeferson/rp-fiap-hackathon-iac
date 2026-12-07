@@ -13,7 +13,9 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project = "FIAP-MOD4"
+      Project = "SolidaryTech"
+      Environment = "Production"
+      CostCenter = "NGO-CORE" 
     }
   }
 }

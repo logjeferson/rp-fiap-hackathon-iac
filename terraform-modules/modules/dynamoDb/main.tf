@@ -4,9 +4,9 @@ resource "aws_dynamodb_table" "table" {
   billing_mode   = "PROVISIONED"
   read_capacity  = 1
   write_capacity = 1
-  hash_key       = "event_id"
+  hash_key       = "volunteer_id"
   attribute {
-    name = "event_id"
+    name = "volunteer_id"
     type = "S"
   }
   tags = {
@@ -42,7 +42,7 @@ data "aws_iam_policy_document" "analytics_assume_role" {
     condition {
       test     = "StringEquals"
       variable = "${replace(var.eks_oidc_issuer_url, "https://", "")}:sub"
-      values   = ["system:serviceaccount:eks-namespace:analytics-sa"]
+      values   = ["system:serviceaccount:hackathon:analytics-sa"]
     }
     principals {
       identifiers = [var.eks_oidc_provider_arn] 

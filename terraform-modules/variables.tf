@@ -26,20 +26,14 @@ variable "ecr_repos" {
     identifier = string
   }))
   default = {
-    auth = {
-      identifier = "ecr-auth-service-01"
+    ngo = {
+      identifier = "ecr-ngo-service-01"
     }
-    flag = {
-      identifier = "ecr-flag-service-01"
+    donation = {
+      identifier = "ecr-donation-service-01"
     }
-    targeting = {
-      identifier = "ecr-targeting-service-01"
-    }
-    evaluation = {
-      identifier = "ecr-evaluation-service-01"
-    }
-    analytics = {
-      identifier = "ecr-analytics-service-01"
+    volunteer = {
+      identifier = "ecr-volunteer-service-01"
     }
   }
 }
@@ -53,13 +47,13 @@ variable "cache_cluster_name" {
 variable "sqs_queue_name" {
   description = "Mapa com os nomes das filas SQS"
   type        = string
-  default     = "EventQueue"
+  default     = "solidary-donations"
 }
 
 variable "dynamodb_table_name" {
   description = "O nome da tabela DynamoDB para armazenar as configurações dos microsserviços"
   type        = string
-  default     = "ToggleMasterAnalytics"
+  default     = "SolidaryTechVolunteers"
 }
 
 variable "rds_dbs" {
@@ -69,17 +63,13 @@ variable "rds_dbs" {
     database   = string
   }))
   default = {
-    auth = {
-      identifier = "rds-auth-db-01"
-      database   = "auth_db"
+    ngo = {
+      identifier = "rds-ngo-db-01"
+      database   = "ngo_db"
     }
-    flag = {
-      identifier = "rds-flag-db-01"
-      database   = "flags_db"
-    }
-    targeting = {
-      identifier = "rds-targeting-db-01"
-      database   = "targeting_db"
+    donation = {
+      identifier = "rds-donation-db-01"
+      database   = "donation_db"
     }
   }
 }

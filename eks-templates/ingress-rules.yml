@@ -5,7 +5,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: "home-ingress"
-  namespace: "eks-namespace"
+  namespace: "#{namespace}#"
   annotations:
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
     nginx.ingress.kubernetes.io/use-regex: "true"
@@ -23,7 +23,6 @@ spec:
     - host: "apis.mysandbox.com.br"
       http:
         paths:
-          # --- ROTA DO HOMEPAGE SERVICE ---
           - path: /home(/|$)(.*)
             pathType: Prefix
             backend:
@@ -34,13 +33,13 @@ spec:
 ---
 
 # ==========================================
-# 1. AUTH SERVICE INGRESS
+# 1. NGO SERVICE INGRESS
 # ==========================================
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: "auth-ingress"
-  namespace: "eks-namespace"
+  name: "ngo-ingress"
+  namespace: "#{namespace}#"
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
     nginx.ingress.kubernetes.io/rewrite-target: /$2
@@ -57,23 +56,23 @@ spec:
     - host: "apis.mysandbox.com.br"
       http:
         paths:
-          - path: /auth(/|$)(.*)
+          - path: /ngo(/|$)(.*)
             pathType: Prefix
             backend:
               service:
-                name: auth-service
+                name: ngo-service
                 port:
-                  number: 8001
+                  number: 8081
 ---
 
 # ==========================================
-# 2. FLAGS SERVICE INGRESS
+# 2. DONATION SERVICE INGRESS
 # ==========================================
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: "flags-ingress"
-  namespace: "eks-namespace"
+  name: "donation-ingress"
+  namespace: "#{namespace}#"
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
     nginx.ingress.kubernetes.io/rewrite-target: /$2
@@ -90,23 +89,23 @@ spec:
     - host: "apis.mysandbox.com.br"
       http:
         paths:
-          - path: /flags(/|$)(.*)
+          - path: /donation(/|$)(.*)
             pathType: Prefix
             backend:
               service:
-                name: flag-service
+                name: donation-service
                 port:
-                  number: 8002
+                  number: 8082
 ---
 
 # ==========================================
-# 3. TARGETING SERVICE INGRESS
+# 3. VOLUNTEER SERVICE INGRESS
 # ==========================================
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: "targeting-ingress"
-  namespace: "eks-namespace"
+  name: "volunteer-ingress"
+  namespace: "#{namespace}#"
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
     nginx.ingress.kubernetes.io/rewrite-target: /$2
@@ -123,79 +122,10 @@ spec:
     - host: "apis.mysandbox.com.br"
       http:
         paths:
-          # --- ROTA DO TARGETING SERVICE ---
-          - path: /targeting(/|$)(.*)
+          - path: /volunteer(/|$)(.*)
             pathType: Prefix
             backend:
               service:
-                name: targeting-service
+                name: volunteer-service
                 port:
-                  number: 8003
----
-
-# ==========================================
-# 4. EVALUATION SERVICE INGRESS
-# ==========================================
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: "evaluation-ingress"
-  namespace: "eks-namespace"
-  annotations:
-    nginx.ingress.kubernetes.io/use-regex: "true"
-    nginx.ingress.kubernetes.io/rewrite-target: /$2
-    nginx.ingress.kubernetes.io/proxy-connect-timeout: "5"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "5"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "5"
-spec:
-  tls:
-    - hosts:
-      - "apis.mysandbox.com.br"
-      secretName: apis-tls-cert
-  ingressClassName: nginx
-  rules:
-    - host: "apis.mysandbox.com.br"
-      http:
-        paths:
-          # --- ROTA DO EVALUATION SERVICE ---
-          - path: /evaluation(/|$)(.*)
-            pathType: Prefix
-            backend:
-              service:
-                name: evaluation-service
-                port:
-                  number: 8004
----
-
-# ==========================================
-# 5. ANALYTICS SERVICE INGRESS
-# ==========================================
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: "analytics-ingress"
-  namespace: "eks-namespace"
-  annotations:
-    nginx.ingress.kubernetes.io/use-regex: "true"
-    nginx.ingress.kubernetes.io/rewrite-target: /$2
-    nginx.ingress.kubernetes.io/proxy-connect-timeout: "5"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "5"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "5"
-spec:
-  tls:
-    - hosts:
-      - "apis.mysandbox.com.br"
-      secretName: apis-tls-cert
-  ingressClassName: nginx
-  rules:
-    - host: "apis.mysandbox.com.br"
-      http:
-        paths:
-          # --- ROTA DO ANALYTICS SERVICE ---
-          - path: /analytics(/|$)(.*)
-            pathType: Prefix
-            backend:
-              service:
-                name: analytics-service
-                port:
-                  number: 8005
+                  number: 8083

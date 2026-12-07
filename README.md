@@ -46,9 +46,9 @@ Os fluxos de aplicação hospedados no GitHub Actions interagem com esta infraes
 A malha do EKS provisionada por este repositório atende o deploy dos seguintes serviços do ecossistema estudado:
 
 *   `analytics-service` (Python/Flask, SQS, DynamoDB)
-*   `flag-service` (Python/Flask, PostgreSQL, Auth Middleware)
-*   `targeting-service` (Python/Flask, PostgreSQL/JSON rules, Auth Middleware)
-*   `auth-service` (Go/Python - Validação de tokens e acessos)
+*   `donation-service` (Python/Flask, PostgreSQL, Auth Middleware)
+*   `volunteer-service` (Python/Flask, PostgreSQL/JSON rules, Auth Middleware)
+*   `ngo-service` (Go/Python - Validação de tokens e acessos)
 
 ## 🛠️ Como Executar (Uso Local)
 
