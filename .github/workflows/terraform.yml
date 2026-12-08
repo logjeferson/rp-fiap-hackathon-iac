@@ -231,7 +231,7 @@ jobs:
           kubectl apply -f eks-templates/deployment-service-home.yml
           sleep 3
 
-          sed -i "s|#{namespace}#|${{ env.EKS_NAMESPACE }}|g" eks-templates/deployment-service-home.yml
+          sed -i "s|#{namespace}#|${{ env.EKS_NAMESPACE }}|g" eks-templates/ingress-rules.yml
           kubectl apply -f eks-templates/ingress-rules.yml
           sleep 3
 
