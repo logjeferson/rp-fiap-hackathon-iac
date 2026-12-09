@@ -96,9 +96,9 @@ resource "aws_eks_node_group" "main" {
   instance_types  = [var.node_instance_type]
   ami_type        = "AL2023_x86_64_STANDARD"
   scaling_config {
-    min_size     = 1
-    desired_size = 2
-    max_size     = 3
+    min_size     = 3
+    desired_size = 4
+    max_size     = 5
   }
   launch_template {
     name    = aws_launch_template.eks_nodes.name
@@ -114,6 +114,7 @@ resource "aws_eks_node_group" "main" {
 resource "aws_eks_addon" "vpc_cni" {
   cluster_name = aws_eks_cluster.main.name
   addon_name   = "vpc-cni"
+  resolve_conflicts_on_update = "OVERWRITE"
   configuration_values = jsonencode({
     env = {
       ENABLE_PREFIX_DELEGATION = "true"
