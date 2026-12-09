@@ -142,10 +142,6 @@ resource "helm_release" "opentelemetry_collector" {
     presets:
       kubernetesAttributes:
         enabled: true
-      resourceDetection:
-        enabled: true
-        eks:
-          enabled: true
     config:
       receivers:
         otlp:
@@ -159,6 +155,10 @@ resource "helm_release" "opentelemetry_collector" {
           check_interval: 5s
           limit_percentage: 80
           spike_limit_percentage: 25
+        resourcedetection:
+          detectors: [env, eks]
+          timeout: 5s
+          override: false
         batch:
           send_batch_size: 1024
           timeout: 5s
@@ -184,11 +184,11 @@ resource "helm_release" "opentelemetry_collector" {
         pipelines:
           traces:
             receivers: [otlp]
-            processors: [memory_limiter, k8sattributes, resourcedetection, batch]
+            processors: [memory_limiter, resourcedetection, batch]
             exporters: [otlp/newrelic, spanmetrics]
           metrics:
             receivers: [otlp, spanmetrics]
-            processors: [memory_limiter, k8sattributes, resourcedetection, batch]
+            processors: [memory_limiter, resourcedetection, batch]
             exporters: [prometheusremotewrite, otlp/newrelic]
           logs: null
     EOT
