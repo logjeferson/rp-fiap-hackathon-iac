@@ -73,14 +73,6 @@ resource "helm_release" "kube_prometheus_stack" {
         groups:
           - name: custom-traffic-alerts
             rules:
-              - alert: HighHttpRequestRate
-                expr: sum(rate(nginx_ingress_controller_requests[2m])) by (ingress, namespace) > 10
-                for: 1m
-                labels:
-                  severity: warning
-                annotations:
-                  summary: "Alta taxa de requisições no Ingress {{ $labels.ingress }}"
-                  description: "O Ingress {{ $labels.ingress }} no namespace {{ $labels.namespace }} ultrapassou 2 req/s nos últimos 2 minutos (Atual: {{ $value | printf \"%.1f\" }} req/s)."
               - alert: HighHttp4xxErrorRate
                 expr: sum(rate(nginx_ingress_controller_requests{status=~"4.."}[2m])) by (ingress, namespace) > 0.1
                 for: 1m
@@ -146,6 +138,14 @@ resource "helm_release" "opentelemetry_collector" {
   values = [
     <<-EOT
     mode: deployment
+    replicaCount: 1
+    presets:
+      kubernetesAttributes:
+        enabled: true
+      resourceDetection:
+        enabled: true
+        eks:
+          enabled: true
     config:
       receivers:
         otlp:
@@ -154,6 +154,23 @@ resource "helm_release" "opentelemetry_collector" {
               endpoint: 0.0.0.0:4317
             http:
               endpoint: 0.0.0.0:4318
+      processors:
+        memory_limiter:
+          check_interval: 5s
+          limit_percentage: 80
+          spike_limit_percentage: 25
+        batch:
+          send_batch_size: 1024
+          timeout: 5s
+      connectors:
+        spanmetrics:
+          histogram:
+            explicit:
+              buckets: [5ms, 10ms, 25ms, 50ms, 100ms, 250ms, 500ms, 1s, 2.5s, 5s]
+          dimensions:
+            - name: http.method
+            - name: http.status_code
+            - name: http.route
       exporters:
         otlp/newrelic:
           endpoint: "otlp.nr-data.net:4317"
@@ -167,12 +184,13 @@ resource "helm_release" "opentelemetry_collector" {
         pipelines:
           traces:
             receivers: [otlp]
-            processors: [memory_limiter, batch]
-            exporters: [otlp/newrelic]
+            processors: [memory_limiter, k8sattributes, resourcedetection, batch]
+            exporters: [otlp/newrelic, spanmetrics]
           metrics:
-            receivers: [otlp]
-            processors: [memory_limiter, batch]
+            receivers: [otlp, spanmetrics]
+            processors: [memory_limiter, k8sattributes, resourcedetection, batch]
             exporters: [prometheusremotewrite, otlp/newrelic]
+          logs: null
     EOT
   ]
 }
